@@ -23,18 +23,24 @@ jobs:
           pip install --upgrade pip
           pip install buildozer cython==0.29.36
 
-      - name: Pre-install Build-Tools 33.0.2
+      - name: Pre-install SDK and Build-Tools 33.0.2
         run: |
-          mkdir -p ~/.buildozer/android/platform/android-sdk
-          cd ~/.buildozer/android/platform/android-sdk
+          export ANDROID_HOME=$HOME/.buildozer/android/platform/android-sdk
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
+          
+          mkdir -p $ANDROID_HOME
+          cd $ANDROID_HOME
+          
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline.zip
           unzip -q cmdline.zip -d cmdline-tools
-          mkdir -p tools
-          cp -r cmdline-tools/cmdline-tools/* tools/
-          yes | ~/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "build-tools;33.0.2" || true
-          ls -la ~/.buildozer/android/platform/android-sdk/build-tools/33.0.2/aidl
+          mkdir -p latest
+          mv cmdline-tools/cmdline-tools/* latest/ || true
+          
+          yes | $ANDROID_HOME/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-33" "build-tools;33.0.2" || true
 
       - name: Build APK
+        env:
+          ANDROID_HOME: ${{ env.HOME }}/.buildozer/android/platform/android-sdk
         run: buildozer android debug
 
       - name: Upload APK
