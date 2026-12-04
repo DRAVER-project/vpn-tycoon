@@ -5,7 +5,7 @@ package.domain = org.vpntycoon
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json
 version = 2.0.0
-requirements = python3,kivy==2.3.0,pyjnius,android
+requirements = python3,kivy,pyjnius,android
 orientation = portrait
 fullscreen = 0
 android.api = 33
